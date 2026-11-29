@@ -132,7 +132,7 @@ if (!process.versions.electron) {
         r = await runAsync('classic-online', { HD2D_DOWNLOAD_TEST: from, CHECK_SPEC: JSON.stringify({ url: `${from}pack.zip`, name: 'pack.zip', size: zip.length,
           sha256: require('node:crypto').createHash('sha256').update(zip).digest('hex') }) });
       } finally { server.close(); }
-      assert.equal(r.button, true, '在线下载 offered in this shell');
+      assert.equal(r.button, r.online, '在线下载 offered in this shell where the game names a download address (the open-source mirror has none)');
       assert.deepEqual(r.refused, { outside: 'denied', wrongHash: 'hash', wrongSize: 'size' });
       assert.deepEqual(r.got, { officers: 2, figure: 'blob', loaded: true });
     }
@@ -423,6 +423,7 @@ app.whenReady().then(async () => {
     await until(() => js('(() => { const r = document.querySelector(".sysmenu-list .art-row"); if (r && r.offsetParent) { r.click(); return true; } document.querySelector(".sysmenu-btn")?.click(); return false; })()'), 20000, 'the 立绘 row');
     await until(() => js('!!document.querySelector(\'.modal[aria-label="立绘"]\')'), 10000, 'the 立绘 dialog');
     report.button = await js('[...document.querySelectorAll(\'.modal[aria-label="立绘"] .foot button\')].some((b) => b.textContent === "在线下载")');
+    report.online = await js('import("./src/artset.js").then((m) => !!m.CLASSIC_ONLINE.url)');
     const spec = JSON.parse(process.env.CHECK_SPEC);
     report.refused = await js(`(async () => {
       const s = ${JSON.stringify(spec)}, d = window.desktop;
