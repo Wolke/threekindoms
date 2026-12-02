@@ -1,0 +1,63 @@
+name: Publish playable web edition
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y webp
+          npm ci --prefix hd2d-mvp/desktop --ignore-scripts
+      - name: Verify upstream artwork
+        run: |
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/assets.zip" https://github.com/tianlin/threekindoms/releases/download/v0.4.5/threekindoms-assets-0.4.5.zip
+          echo "acd8319c80ddaa6e39da8934dc0496de7fbef2b670bece349170a774f8944702  $RUNNER_TEMP/assets.zip" | sha256sum -c
+          unzip -qo "$RUNNER_TEMP/assets.zip" 'hd2d-mvp/*'
+          sha256sum --check --quiet ASSETS.sha256
+      - name: Build web edition and bundle licenses
+        run: |
+          node hd2d-mvp/desktop/build-app.mjs --generated-music --out "$RUNNER_TEMP/site"
+          site="$RUNNER_TEMP/site"
+          cp -R pages/. "$site/"
+          for file in LICENSE LICENSE-ART NOTICE; do cp "$file" "$site/licenses/$file.txt"; done
+          mods=hd2d-mvp/desktop/node_modules
+          cp "$mods/three/LICENSE" "$site/licenses/three.txt"
+          for font in noto-serif-sc ma-shan-zheng lxgw-wenkai-tc; do
+            cp "$mods/@fontsource/$font/LICENSE" "$site/licenses/$font.txt"
+          done
+          bytes=$(du --apparent-size -sb "$site" | cut -f1)
+          echo "Published site size: $bytes bytes" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published site size: $bytes bytes"
+          test "$bytes" -lt 1000000000
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: publish
+        uses: actions/deploy-pages@v4
