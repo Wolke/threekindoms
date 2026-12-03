@@ -1704,7 +1704,7 @@ async function pendingLoad() {
 // 数据包 (docs/战略地图数据包扩展设计_2026-11-17.md): the title's choice, from the packs mods/index.json lists (tools/check_pack.mjs
 // --index); it holds for this browser until changed and takes a fresh page, as the boards and rules are built from it at boot.
 // ?pack=<id> on the address wins over it, so the choice drops that parameter.
-const packMenu = () => !!G.data().pack || new URLSearchParams(location.search).has('packs');
+const packMenu = () => location.hostname === 'wolke.github.io' || !!G.data().pack || new URLSearchParams(location.search).has('packs');
 async function pickPack() {
   let list = [];
   try { const r = await fetch('mods/index.json', { cache: 'no-store' }); if (r.ok) list = await r.json(); } catch {}

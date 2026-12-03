@@ -1,6 +1,6 @@
 # Three Kingdoms HD-2D（三国 HD-2D）
 
-[開啟網頁版](https://wolke.github.io/threekindoms/) · [來源與授權](https://wolke.github.io/threekindoms/credits.html)
+[開啟網頁版](https://wolke.github.io/threekindoms/) · [夷洲劇本（31 城）](https://wolke.github.io/threekindoms/?pack=taiwan-test) · [來源與授權](https://wolke.github.io/threekindoms/credits.html)
 
 一款回合制三国战略游戏的 HD-2D 重制：像素角色立在 3D 地形上，加上实时光影、景深与后期。玩法规则和数值参照 1992 年 FC 游戏《三國志II 覇王の大陸》。游戏用浏览器运行（three.js），也能打包成 Electron 桌面版。
 
